@@ -1,0 +1,1001 @@
+:root {
+  --bg-glass: rgba(15, 23, 42, 0.78);
+  --bg-glass-light: rgba(30, 41, 59, 0.72);
+  --border-glass: rgba(255, 255, 255, 0.15);
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --accent-teal: #14b8a6;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-coral: #ef4444;
+  --shadow-soft: 0 12px 36px rgba(2, 6, 23, 0.44);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  background: #0f172a;
+  color: var(--text-main);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 3D 畫布全螢幕容器（確保手機單指旋轉、雙指縮放不被瀏覽器預設手勢攔截） */
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
+  z-index: 1;
+}
+
+/* 頂部懸浮導覽與視角控制列（支援全螢幕劉海安全區域） */
+.top-hud {
+  position: fixed;
+  top: calc(10px + var(--safe-top));
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  flex-wrap: wrap;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #10b981, #0ea5e9);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.offline-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.camera-bar,
+.utility-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  padding: 7px 12px;
+  min-height: 34px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-panorama {
+  background: linear-gradient(135deg, #10b981, #0d9488);
+  border-color: rgba(167, 243, 208, 0.5);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+}
+
+.btn-panorama:hover {
+  background: linear-gradient(135deg, #059669, #0f766e);
+}
+
+.btn-audio.active {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  border-color: rgba(186, 230, 253, 0.55);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border-color: rgba(253, 230, 138, 0.45);
+  color: #fff;
+}
+
+.btn-install {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+
+.btn-install.ready {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: rgba(186, 230, 253, 0.65);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+/* 左右側懸浮儀表板抽屜（高度自動隨頂部導覽列高度動態計算 --top-hud-offset） */
+.side-panel {
+  position: fixed;
+  top: var(--top-hud-offset, 76px);
+  bottom: calc(14px + var(--safe-bottom));
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  overflow: hidden;
+}
+
+.left-panel {
+  left: calc(12px + var(--safe-left));
+  width: 375px;
+}
+
+.left-panel.collapsed {
+  transform: translateX(calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.right-panel {
+  right: calc(12px + var(--safe-right));
+  width: 295px;
+}
+
+.right-panel.collapsed {
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 收合後的側邊喚醒浮動鈕 */
+.panel-reopen-tab {
+  position: fixed;
+  z-index: 19;
+  top: var(--top-hud-offset, 84px);
+  padding: 10px 14px;
+  min-height: 40px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+#reopen-left {
+  left: calc(12px + var(--safe-left));
+  border-radius: 12px;
+}
+
+#reopen-right {
+  right: calc(12px + var(--safe-right));
+  border-radius: 12px;
+}
+
+.panel-reopen-tab.visible {
+  display: inline-flex;
+}
+
+.panel-header {
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.panel-header h2 {
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.icon-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-sub);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.icon-close-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 16px 22px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.panel-body::-webkit-scrollbar {
+  width: 6px;
+}
+.panel-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+}
+
+/* 頂部即時心情溫度計摘要卡片 */
+.thermo-hero-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 13px;
+  margin-bottom: 12px;
+}
+
+.thermo-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.score-number-box {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.score-big {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  color: #34d399;
+}
+
+.score-max {
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.level-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #10b981;
+  color: #0f172a;
+}
+
+/* 水平溫度計液柱條 */
+.thermo-bar-track {
+  position: relative;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.thermo-bar-fill {
+  height: 100%;
+  width: 8%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #10b981);
+  transition: width 0.4s ease, background 0.4s ease;
+}
+
+.thermo-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.guide-note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #e2e8f0;
+  background: rgba(20, 184, 166, 0.13);
+  border-left: 3px solid #14b8a6;
+  padding: 9px 11px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+/* BSRS-5 各題目卡片 */
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.q-card {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 11px 12px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.q-card.star-question {
+  background: rgba(244, 63, 94, 0.08);
+  border-color: rgba(251, 113, 133, 0.28);
+}
+
+.q-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.q-dim-tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  white-space: nowrap;
+  height: fit-content;
+}
+
+.score-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.score-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(15, 23, 42, 0.55);
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 2px;
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: inherit;
+  transition: all 0.16s ease;
+}
+
+.score-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.score-btn .num {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.score-btn .lbl {
+  font-size: 10.5px;
+  opacity: 0.9;
+}
+
+.score-btn.selected {
+  color: #0f172a;
+  font-weight: 700;
+  border-color: transparent;
+  transform: scale(1.03);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ★ 特別關懷警示卡 */
+.star-alert-card {
+  display: none;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(153, 27, 27, 0.35));
+  border: 1.5px solid #f87171;
+  border-radius: 13px;
+  padding: 12px 13px;
+  margin-bottom: 12px;
+}
+
+.star-alert-card.visible {
+  display: block;
+}
+
+.star-alert-card h4 {
+  color: #fecaca;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.star-alert-card p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #fff1f2;
+}
+
+/* 結果分析與正向處方卡片 */
+.feedback-card {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: 14px;
+  padding: 13px;
+  margin-bottom: 12px;
+}
+
+.feedback-card h3 {
+  font-size: 14.5px;
+  margin-bottom: 6px;
+  color: #a7f3d0;
+}
+
+.feedback-official {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 6px;
+}
+
+.feedback-summary {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  margin-bottom: 9px;
+}
+
+.action-list {
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
+.action-list li {
+  margin-bottom: 4px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+/* 安心求助專線列表 */
+.resources-box {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  padding: 12px;
+}
+
+.resources-box h4 {
+  font-size: 13.5px;
+  margin-bottom: 8px;
+  color: #7dd3fc;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  gap: 8px;
+}
+
+.resource-item:last-child {
+  border-bottom: none;
+}
+
+.res-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.res-note {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.res-phone {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* 右側家電與環境控制卡 */
+.control-section {
+  margin-bottom: 15px;
+}
+
+.control-section h3 {
+  font-size: 12.5px;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.appliance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.app-toggle {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.app-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.app-toggle.on {
+  background: rgba(20, 184, 166, 0.2);
+  border-color: rgba(45, 212, 191, 0.55);
+}
+
+.app-toggle .app-icon {
+  font-size: 18px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.app-toggle .app-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: block;
+}
+
+.app-toggle .app-state {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.app-toggle.on .app-state {
+  color: #5eead4;
+}
+
+.segmented-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.seg-btn {
+  padding: 8px 6px;
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: #0ea5e9;
+  color: #fff;
+  border-color: transparent;
+}
+
+.hint-box {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+/* 底部人物溫暖互動對話泡泡 */
+.character-dialog {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(20px);
+  z-index: 22;
+  width: min(540px, calc(100vw - 24px));
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  border-radius: 18px;
+  padding: 13px 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  display: none;
+  gap: 12px;
+  align-items: flex-start;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.character-dialog.visible {
+  display: flex;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.dialog-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #34d399, #059669);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.dialog-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.dialog-speaker {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #6ee7b7;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dialog-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #f8fafc;
+  margin-bottom: 9px;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* 3D 物件滑鼠懸停提示標籤（觸控裝置自動隱藏） */
+#hover-tooltip {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  display: none;
+  transform: translate(12px, 12px);
+}
+
+@media (hover: none) {
+  #hover-tooltip {
+    display: none !important;
+  }
+}
+
+/* 原版心情溫度計圖卡檢視 Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop.visible {
+  display: grid;
+}
+
+.modal-card {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  max-width: 540px;
+  width: 100%;
+  padding: 16px;
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+
+.modal-card img {
+  max-width: 100%;
+  max-height: 68dvh;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+
+/* ==================== RWD 響應式多斷點設計 ==================== */
+
+/* 大螢幕桌機 (>= 1440px) */
+@media (min-width: 1440px) {
+  .left-panel {
+    width: 410px;
+  }
+  .right-panel {
+    width: 320px;
+  }
+}
+
+/* 筆電與平板橫向 (901px ~ 1180px) */
+@media (max-width: 1180px) {
+  .left-panel {
+    width: 340px;
+  }
+  .right-panel {
+    width: 270px;
+  }
+  .brand-subtitle {
+    display: none;
+  }
+}
+
+/* 平板直向與手機 (<= 900px) */
+@media (max-width: 900px) {
+  .top-hud {
+    top: calc(8px + var(--safe-top));
+    left: calc(8px + var(--safe-left));
+    right: calc(8px + var(--safe-right));
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+  }
+
+  /* 鏡頭與功能列支援平滑橫向捲動且隱藏捲軸 */
+  .camera-bar,
+  .utility-bar {
+    overflow-x: auto;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 1px;
+  }
+  .camera-bar::-webkit-scrollbar,
+  .utility-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .btn {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+
+  /* 底部上滑式抽屜，保留上半部 3D 客廳全景視野 */
+  .side-panel {
+    top: auto;
+    bottom: calc(8px + var(--safe-bottom));
+    left: calc(8px + var(--safe-left));
+    right: calc(8px + var(--safe-right));
+    width: auto;
+    height: min(56dvh, 490px);
+  }
+
+  .left-panel.collapsed,
+  .right-panel.collapsed {
+    transform: translateY(calc(100% + 24px));
+  }
+
+  .panel-reopen-tab {
+    top: auto;
+    bottom: calc(12px + var(--safe-bottom));
+    padding: 9px 13px;
+    font-size: 12.5px;
+  }
+
+  #reopen-left {
+    left: calc(10px + var(--safe-left));
+  }
+
+  #reopen-right {
+    right: calc(10px + var(--safe-right));
+  }
+
+  .character-dialog {
+    bottom: calc(64px + var(--safe-bottom));
+    padding: 11px 13px;
+  }
+}
+
+/* 小尺寸手機直向精修 (<= 420px) */
+@media (max-width: 420px) {
+  .brand-title {
+    font-size: 13.5px;
+  }
+
+  .score-big {
+    font-size: 28px;
+  }
+
+  .score-btn {
+    padding: 6px 1px;
+    min-height: 42px;
+  }
+
+  .score-btn .lbl {
+    font-size: 9.5px;
+  }
+
+  .appliance-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .dialog-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+}
+
+/* 手機橫向矮螢幕適配 (Landscape Mobile) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .top-hud {
+    padding: 5px 10px;
+    gap: 5px;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .side-panel {
+    top: var(--top-hud-offset, 58px);
+    bottom: calc(8px + var(--safe-bottom));
+    height: auto;
+    width: min(350px, 48vw);
+  }
+
+  .left-panel {
+    left: calc(8px + var(--safe-left));
+    right: auto;
+  }
+
+  .right-panel {
+    right: calc(8px + var(--safe-right));
+    left: auto;
+  }
+
+  .left-panel.collapsed {
+    transform: translateX(calc(-100% - 20px));
+  }
+
+  .right-panel.collapsed {
+    transform: translateX(calc(100% + 20px));
+  }
+
+  .panel-reopen-tab {
+    top: auto;
+    bottom: calc(10px + var(--safe-bottom));
+  }
+}

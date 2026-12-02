@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#134e4a"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="roofGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="thermoGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="60%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+  </defs>
+  <!-- 圓角底框 -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <!-- 溫馨客廳屋頂線條 -->
+  <path d="M96 238 L256 108 L416 238" fill="none" stroke="url(#roofGrad)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 屋體輪廓 -->
+  <path d="M138 222 V392 C138 405 149 416 162 416 H350 C363 416 374 405 374 392 V222" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.28)" stroke-width="12" stroke-linejoin="round"/>
+  <!-- 心情溫度計外管 -->
+  <rect x="228" y="168" width="56" height="156" rx="28" fill="#1e293b" stroke="#f8fafc" stroke-width="10"/>
+  <circle cx="256" cy="342" r="46" fill="#1e293b" stroke="#f8fafc" stroke-width="10"/>
+  <!-- 溫度計發光液柱與球泡 -->
+  <rect x="242" y="210" width="28" height="122" rx="14" fill="url(#thermoGrad)"/>
+  <circle cx="256" cy="342" r="31" fill="#10b981"/>
+  <!-- 溫暖愛心光點 -->
+  <circle cx="245" cy="332" r="8" fill="#a7f3d0" opacity="0.85"/>
+  <!-- 刻度線 -->
+  <line x1="300" y1="196" x2="322" y2="196" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+  <line x1="300" y1="226" x2="322" y2="226" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>
+  <line x1="300" y1="256" x2="322" y2="256" stroke="#eab308" stroke-width="8" stroke-linecap="round"/>
+  <line x1="300" y1="286" x2="322" y2="286" stroke="#34d399" stroke-width="8" stroke-linecap="round"/>
+</svg>

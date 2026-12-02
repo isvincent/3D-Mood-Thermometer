@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="以心情溫度計（簡式健康量表 BSRS-5）為核心，結合 Three.js 3D 溫馨家庭客廳場景與 Tone.js 療癒音效的正向心理健康互動空間。" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="心情溫度計3D" />
+
+  <title>心情溫度計測量｜3D 溫馨客廳互動療癒空間 (BSRS-5)</title>
+
+  <!-- PWA Manifest 與多平台圖示 -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Tone.js 即時合成療癒音訊庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL 客廳場景容器 -->
+  <div id="canvas-container" aria-label="3D 溫馨客廳互動場景"></div>
+
+  <!-- 滑鼠懸停 3D 物件說明工具提示 -->
+  <div id="hover-tooltip"></div>
+
+  <!-- 頂部懸浮導覽與快速鏡頭切換列 -->
+  <header class="top-hud">
+    <div class="brand-block">
+      <div class="brand-icon">🌡️</div>
+      <div>
+        <div class="brand-title">
+          心情溫度計測量｜3D 溫馨客廳
+          <span id="offline-badge" class="offline-badge" hidden>離線模式</span>
+        </div>
+        <div class="brand-subtitle">簡式健康量表（BSRS-5）× 居家互動療癒空間（支援離線 PWA）</div>
+      </div>
+    </div>
+
+    <nav class="camera-bar" aria-label="鏡頭視角切換">
+      <button class="btn btn-panorama" data-cam="panorama" title="回到客廳全景視角">🏠 回到全景</button>
+      <button class="btn" data-cam="thermometer">🌡️ 牆面溫度計</button>
+      <button class="btn" data-cam="tv">📺 智慧電視</button>
+      <button class="btn" data-cam="tablet">📱 茶几平板</button>
+      <button class="btn" data-cam="counselor">🧑‍⚕️ 陪伴師林老師</button>
+      <button class="btn" data-cam="cozyCorner">💿 黑膠療癒角</button>
+    </nav>
+
+    <div class="utility-bar">
+      <button id="btn-toggle-audio" class="btn btn-audio">🔇 開啟療癒音效</button>
+      <button id="btn-open-breathing" class="btn btn-accent">🌬️ 4-7-8 呼吸放鬆</button>
+      <button id="btn-show-sheet" class="btn">🖼️ 量表原圖</button>
+      <button id="btn-install-pwa" class="btn btn-install" title="安裝到手機或電腦桌面">📲 安裝 App</button>
+    </div>
+  </header>
+
+  <!-- 左側：心情溫度計（BSRS-5）互動量表與正向協助儀表板 -->
+  <aside id="left-panel" class="side-panel left-panel" aria-label="心情溫度計測量面板">
+    <div class="panel-header">
+      <h2>🌡️ 心情溫度計（簡式健康量表）</h2>
+      <button id="close-left" class="icon-close-btn" title="收合面板" aria-label="收合量表面板">✕</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- 即時總分與溫度計條 -->
+      <div class="thermo-hero-card">
+        <div class="thermo-score-row">
+          <div class="score-number-box">
+            <span id="ui-main-score" class="score-big">0</span>
+            <span class="score-max">/ 20 分（前 5 題）</span>
+          </div>
+          <span id="ui-level-badge" class="level-badge">一般正常範圍</span>
+        </div>
+        <div class="thermo-bar-track">
+          <div id="ui-thermo-fill" class="thermo-bar-fill"></div>
+        </div>
+        <div class="thermo-scale-labels">
+          <span>0 正常</span>
+          <span>6 輕度</span>
+          <span>10 中度</span>
+          <span>15+ 重度</span>
+        </div>
+      </div>
+
+      <div class="guide-note">
+        請您仔細回想<strong>「在最近一星期中（包含今天）」</strong>，這些問題使您感到困擾或苦惱的程度，點選最能代表您感覺的答案（0 完全沒有 ～ 4 非常厲害）。
+      </div>
+
+      <!-- 6 道互動題目容器 -->
+      <div id="questions-container" class="question-list"></div>
+
+      <!-- ★ 附加題 ≥ 2 分時的特別守護提示卡 -->
+      <div id="star-alert-card" class="star-alert-card">
+        <h4>❤️ 特別溫暖關懷提醒（★ 附加題評分 ≥ 2 分）</h4>
+        <p>
+          量表顯示您近期出現較明顯的自我傷害或自殺想法，這代表您正承受極大的痛苦。<strong>建議尋求精神醫療專業諮詢</strong>，請立即撥打 24 小時免付費<strong>衛福部安心專線 1925</strong>，讓我們陪伴您度過難關！
+        </p>
+      </div>
+
+      <!-- 正向協助與回饋處方箋 -->
+      <div id="feedback-card" class="feedback-card">
+        <h3 id="ui-feedback-title">🌱 身心狀態評估與正向建議</h3>
+        <div id="ui-official-advice" class="feedback-official"></div>
+        <p id="ui-feedback-summary" class="feedback-summary"></p>
+        <ul id="ui-action-steps" class="action-list"></ul>
+
+        <div id="ui-top-concerns"></div>
+
+        <div class="action-row">
+          <button id="btn-talk-counselor" class="btn btn-panorama">💬 聽聽陪伴師怎麼說</button>
+          <button id="btn-positive-quote" class="btn">✨ 抽一張溫暖小卡</button>
+          <button id="btn-reset-quiz" class="btn">🔄 重新測量</button>
+        </div>
+      </div>
+
+      <!-- 安心求助資源專區 -->
+      <div class="resources-box">
+        <h4>📞 台灣正向心理支持與專業諮詢資源</h4>
+        <div id="resources-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 左側面板收合後的喚醒按鈕 -->
+  <button id="reopen-left" class="panel-reopen-tab">📋 心情溫度計</button>
+
+  <!-- 右側：客廳動態家電、光影與人物互動控制台 -->
+  <aside id="right-panel" class="side-panel right-panel" aria-label="客廳智慧中控台">
+    <div class="panel-header">
+      <h2>🏡 客廳環境與互動中控</h2>
+      <button id="close-right" class="icon-close-btn" title="收合中控台" aria-label="收合中控台">✕</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="control-section">
+        <h3>☀️ 戶外自然光影與時間氛圍</h3>
+        <div class="segmented-row" id="lighting-selector">
+          <button class="seg-btn active" data-light="day">☀️ 暖陽</button>
+          <button class="seg-btn" data-light="sunset">🌇 黃昏</button>
+          <button class="seg-btn" data-light="night">🌙 靜夜</button>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <h3>🎶 Tone.js 療癒環境曲風</h3>
+        <div class="segmented-row" id="music-selector">
+          <button class="seg-btn active" data-mood="warm">暖心和弦</button>
+          <button class="seg-btn" data-mood="breeze">晨間微風</button>
+          <button class="seg-btn" data-mood="night">星空舒眠</button>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <h3>⚡ 可移動與運轉傢俱設備（點擊場景亦可控制）</h3>
+        <div class="appliance-grid">
+          <button class="app-toggle on" data-app="fanOn">
+            <span class="app-icon">🌀</span>
+            <span class="app-name">微風吊扇主燈</span>
+            <span class="app-state">運轉中</span>
+          </button>
+          <button class="app-toggle on" data-app="diffuserOn">
+            <span class="app-icon">💨</span>
+            <span class="app-name">水氧香氛機</span>
+            <span class="app-state">噴霧舒緩中</span>
+          </button>
+          <button class="app-toggle on" data-app="vacuumOn">
+            <span class="app-icon">🤖</span>
+            <span class="app-name">掃地機器人</span>
+            <span class="app-state">巡航清掃中</span>
+          </button>
+          <button class="app-toggle" data-app="vinylOn">
+            <span class="app-icon">💿</span>
+            <span class="app-name">復古黑膠唱機</span>
+            <span class="app-state">待機（點擊播放）</span>
+          </button>
+          <button class="app-toggle on" data-app="curtainsOpen">
+            <span class="app-icon">🪟</span>
+            <span class="app-name">電動採光窗簾</span>
+            <span class="app-state">已拉開迎光</span>
+          </button>
+          <button class="app-toggle on" data-app="floorLampOn">
+            <span class="app-icon">💡</span>
+            <span class="app-name">角落閱讀立燈</span>
+            <span class="app-state">暖光開啟</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <h3>🧑‍🤝‍🧑 客廳人物與療癒寵物互動</h3>
+        <div class="action-row">
+          <button class="btn" id="btn-interact-counselor">🧑‍⚕️ 與林老師對話</button>
+          <button class="btn" id="btn-interact-user">🙋 關心小安狀態</button>
+          <button class="btn" id="btn-interact-pet">🐕 摸摸柴犬暖暖</button>
+        </div>
+      </div>
+
+      <div class="hint-box">
+        <strong>💡 3D 互動操作指南：</strong><br />
+        • <strong>桌面版：</strong>滑鼠左鍵拖曳旋轉視角、滾輪縮放遠近、右鍵拖曳平移，點擊客廳人物或家電可直接互動。<br />
+        • <strong>手機／平板：</strong>單指滑動旋轉、雙指捏合縮放，隨時可點上方「🏠 回到全景」。
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右側面板收合後的喚醒按鈕 -->
+  <button id="reopen-right" class="panel-reopen-tab">🏡 客廳家電中控</button>
+
+  <!-- 底部人物溫暖對話與呼吸練習引導視窗 -->
+  <section id="character-dialog" class="character-dialog" aria-live="polite">
+    <div id="dialog-avatar" class="dialog-avatar">🧑‍⚕️</div>
+    <div class="dialog-content">
+      <div class="dialog-speaker">
+        <span id="dialog-speaker-name">暖心陪伴師 林老師</span>
+        <button id="dialog-close" class="icon-close-btn" title="關閉對話" aria-label="關閉對話">✕</button>
+      </div>
+      <p id="dialog-text" class="dialog-text"></p>
+      <div class="dialog-actions">
+        <button id="dialog-breath-btn" class="btn btn-accent">🌬️ 跟著電視做 4-7-8 深呼吸</button>
+        <button id="dialog-quote-btn" class="btn">💌 再給我一句鼓勵</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 心情溫度計原始量表圖卡對照彈窗 -->
+  <div id="sheet-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:16px;">📄 心情溫度計（簡式健康量表）標準圖卡</h3>
+        <button id="close-modal" class="icon-close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+      <img src="./心情溫度計.jpg" alt="心情溫度計簡式健康量表說明圖卡" />
+      <p style="font-size:12.5px; color:#cbd5e1;">
+        前 5 題總分 0-5 分為一般正常範圍；6-9 分輕度；10-14 分中度；15 分以上重度。★ 有自殺想法評分為 2 分以上時建議尋求精神醫療專業諮詢。
+      </p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
